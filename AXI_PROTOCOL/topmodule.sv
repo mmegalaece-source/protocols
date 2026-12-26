@@ -1,3 +1,4 @@
+// Code your design here
 `include "axi_master.sv"
 `include "axi_slave.sv"
 module axi4_top #(
@@ -30,10 +31,7 @@ module axi4_top #(
     output logic rd_error
 );
 
-    // =========================================
-    // AXI WRITE ADDRESS CHANNEL
-    // =========================================
-
+   // AXI WRITE ADDRESS CHANNEL
     logic [ID_WIDTH-1:0] m_axi_awid;
     logic [ADDR_WIDTH-1:0] m_axi_awaddr;
   logic [7:0] m_axi_awlen;
@@ -42,29 +40,20 @@ module axi4_top #(
     logic m_axi_awvalid;
     logic m_axi_awready;
 
-    // =========================================
-    // AXI WRITE DATA CHANNEL
-    // =========================================
-
+     // AXI WRITE DATA CHANNEL
     logic [DATA_WIDTH-1:0] m_axi_wdata;
     logic [DATA_WIDTH/8-1:0] m_axi_wstrb;
     logic m_axi_wlast;
     logic m_axi_wvalid;
     logic m_axi_wready;
 
-    // =========================================
     // AXI WRITE RESPONSE CHANNEL
-    // =========================================
-
     logic [ID_WIDTH-1:0] m_axi_bid;
     logic [1:0] m_axi_bresp;
     logic m_axi_bvalid;
     logic m_axi_bready;
 
-    // =========================================
     // AXI READ ADDRESS CHANNEL
-    // =========================================
-
     logic [ID_WIDTH-1:0] m_axi_arid;
     logic [ADDR_WIDTH-1:0] m_axi_araddr;
     logic [7:0] m_axi_arlen;
@@ -73,10 +62,7 @@ module axi4_top #(
     logic m_axi_arvalid;
     logic m_axi_arready;
 
-    // =========================================
     // AXI READ DATA CHANNEL
-    // =========================================
-
     logic [ID_WIDTH-1:0] m_axi_rid;
     logic [DATA_WIDTH-1:0] m_axi_rdata;
     logic [1:0] m_axi_rresp;
@@ -85,10 +71,7 @@ module axi4_top #(
     logic m_axi_rready;
 
 
-    // =========================================
     // AXI MASTER INSTANCE
-    // =========================================
-
     axi_master #(
         .ADDR_WIDTH(ADDR_WIDTH),
         .DATA_WIDTH(DATA_WIDTH),
@@ -159,10 +142,7 @@ module axi4_top #(
     );
 
 
-    // =========================================
     // AXI SLAVE INSTANCE
-    // =========================================
-
     axi_slave #(
         .ADDR_WIDTH(ADDR_WIDTH),
         .DATA_WIDTH(DATA_WIDTH),

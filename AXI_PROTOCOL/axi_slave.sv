@@ -61,6 +61,35 @@ module axi_slave #(
   
   
   logic [DATA_WIDTH-1:0] mem[0:MEM_DEPTH-1];
+
+  
+    // Check write address and burst
+    always_comb begin
+        aw_invalid = 1'b0;
+
+        if ((s_axi_awsize != AXI_SIZE) ||
+            (s_axi_awburst != INCR_BURST) ||
+            ((s_axi_awaddr % BYTE_LANES) != 0) ||
+            (((s_axi_awaddr >> BYTE_SHIFT) + s_axi_awlen)
+                >= MEM_DEPTH)) begin
+
+            aw_invalid = 1'b1;
+        end
+    end
+
+    // Check read address and burst
+    always_comb begin
+        ar_invalid = 1'b0;
+
+        if ((s_axi_arsize != AXI_SIZE) ||
+            (s_axi_arburst != INCR_BURST) ||
+            ((s_axi_araddr % BYTE_LANES) != 0) ||
+            (((s_axi_araddr >> BYTE_SHIFT) + s_axi_arlen)
+                >= MEM_DEPTH)) begin
+
+            ar_invalid = 1'b1;
+        end
+    end  
   
   //write fsm
   localparam logic [1:0] W_IDLE = 2'b00;

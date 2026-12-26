@@ -60,7 +60,7 @@ module axi_slave #(
   logic ar_invalid;
   
   
-  reg [DATA_WIDTH-1:0] mem[0:MEM_DEPTH-1];
+  logic [DATA_WIDTH-1:0] mem[0:MEM_DEPTH-1];
   
   //write fsm
   localparam logic [1:0] W_IDLE = 2'b00;
@@ -120,8 +120,9 @@ module axi_slave #(
           if (s_axi_awvalid && s_axi_awready) begin
                 wr_addr_reg <= s_axi_awaddr;
                 wr_len_reg <= s_axi_awlen;
-                wr_beat_count <= 0;
+                wr_beat_count <= 8'd0;
                 wr_id_reg <= s_axi_awid;
+            //capture address validation
                 wr_error_reg <= aw_invalid;
                 wr_state <= W_DATA;
 
@@ -153,16 +154,23 @@ module axi_slave #(
             if(wr_beat_count == wr_len_reg)begin
               s_axi_bid <= wr_id_reg;
               
-              s_axi_bresp <=  
-                (wr_error_reg ||
+              //includes error from the current beat
+              if  (wr_error_reg ||
                 (s_axi_wlast != 1'b1) ||
-                ((wr_addr_reg >> BYTE_SHIFT) >= MEM_DEPTH))
-              ? RESP_SLVERR : RESP_OKAY;
+                ((wr_addr_reg >> BYTE_SHIFT) >= MEM_DEPTH))begin
+              s_axi_bresp <= RESP_SLVERR;
+              end
+              else begin
+                s_axi_bresp <= RESP_OKAY;
+              end
+              
               s_axi_bvalid <= 1'b1;
               wr_state <= W_RESP;
             end
             else begin
               wr_beat_count <= wr_beat_count + 1'b1;
+
+              //increment address for INCR burst
               wr_addr_reg <= wr_addr_reg + BYTE_LANES;
             end
           end
@@ -209,16 +217,18 @@ module axi_slave #(
           
         s_axi_rvalid <= 1'b0;
         s_axi_rlast <= 1'b0;
-        rd_beat_count  <= 1'b0;
+        rd_beat_count  <= 8'b0;
         
         if(s_axi_arvalid && s_axi_arready)begin
           rd_addr_reg <= s_axi_araddr;
           rd_len_reg <= s_axi_arlen;
-          rd_beat_count <= 0;
+          rd_beat_count <= 8'd0;
           
           rd_id_reg <= s_axi_arid;
-          rd_error_reg <= ar_invalid;
           s_axi_rid <= s_axi_arid;
+
+          //capture address validation
+           rd_error_reg <= ar_invalid;
           
           //first read beat
           if(!ar_invalid)begin
@@ -231,7 +241,7 @@ module axi_slave #(
           end
         
           //LEN=0 MEANS ONE BEAT
-          s_axi_rlast <= (s_axi_arlen == 0);
+          s_axi_rlast <= (s_axi_arlen == 8'd0);
           s_axi_rvalid <= 1'b1;
           rd_state <= R_DATA;
         end

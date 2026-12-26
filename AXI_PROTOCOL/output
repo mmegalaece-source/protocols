@@ -1,0 +1,69 @@
+========== TEST 1 ==========
+
+--------------------------------
+WRITE TRANSACTION STARTED
+Address = 00000000, LEN = 0
+--------------------------------
+WRITE BEAT 0: DATA = 11110000
+WRITE PASS: Address = 00000000
+
+--------------------------------
+READ TRANSACTION STARTED
+Address = 00000000, LEN = 0
+--------------------------------
+READ BEAT 0 PASS: DATA = 11110000
+READ TRANSACTION PASS
+
+========== TEST 2 ==========
+
+--------------------------------
+WRITE TRANSACTION STARTED
+Address = 00000010, LEN = 3
+--------------------------------
+WRITE BEAT 0: DATA = 11110000
+WRITE BEAT 1: DATA = 11110001
+WRITE BEAT 2: DATA = 11110002
+WRITE BEAT 3: DATA = 11110003
+WRITE PASS: Address = 00000010
+
+--------------------------------
+READ TRANSACTION STARTED
+Address = 00000010, LEN = 3
+--------------------------------
+READ BEAT 0 PASS: DATA = 11110000
+READ BEAT 1 PASS: DATA = 11110001
+READ BEAT 2 PASS: DATA = 11110002
+READ BEAT 3 PASS: DATA = 11110003
+READ TRANSACTION PASS
+
+========== TEST 3 ==========
+
+--------------------------------
+WRITE TRANSACTION STARTED
+Address = 00000020, LEN = 1
+--------------------------------
+WRITE BEAT 0: DATA = 11110000
+WRITE BEAT 1: DATA = 11110001
+WRITE PASS: Address = 00000020
+
+--------------------------------
+READ TRANSACTION STARTED
+Address = 00000020, LEN = 1
+--------------------------------
+READ BEAT 0 PASS: DATA = 11110000
+READ BEAT 1 PASS: DATA = 11110001
+READ TRANSACTION PASS
+
+================================
+          TEST SUMMARY
+================================
+PASS COUNT = 6
+FAIL COUNT = 0
+ALL TESTS PASSED
+$finish called from file "testbench.sv", line 303.
+$finish at simulation time               490000
+           V C S   S i m u l a t i o n   R e p o r t 
+Time: 490000 ps
+CPU Time:      0.580 seconds;       Data structure size:   0.0Mb
+Sat Dec 26 11:05:03 2026
+Done

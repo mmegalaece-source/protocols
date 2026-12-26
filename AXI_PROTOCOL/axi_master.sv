@@ -74,7 +74,7 @@ module axi_master #(
   localparam integer BYTE_LANES = DATA_WIDTH / 8;
   localparam integer SIZE_VALUE = $clog2(BYTE_LANES);
   
-  localparam logic [ID_WIDTH-1:0] AXI_ID=0;
+  localparam logic [ID_WIDTH-1:0] AXI_ID=0;//
   localparam logic [1:0] INCR_BURST = 2'b01;
   localparam logic [1:0] RESP_OKAY = 2'b00;
   
@@ -124,6 +124,7 @@ module axi_master #(
                           if(!aresetn)begin
                             wr_state <= W_IDLE;
                             wr_beat_count <= 8'd0;
+                            wr_len_reg <= 8'd0;
                             wr_done <= 1'b0;                
                             m_axi_awid <= {ID_WIDTH{1'b0}};
                             m_axi_awaddr <= {ADDR_WIDTH{1'b0}};
@@ -147,13 +148,13 @@ module axi_master #(
                                   m_axi_wlast <= 1'b0;
                                 
                                 if(init_write)begin
-                                  m_axi_awid <= 4'b0001;
+                                  m_axi_awid <= 4'b0001;    //axi_id
                                   m_axi_awaddr <= wr_addr;
                                   m_axi_awlen <= wr_len;
                                   wr_len_reg <= wr_len;
                                   m_axi_awsize <= 3'b010;
                                   m_axi_awburst <= 2'b01;
-                                  m_axi_awvalid <= 2'b01;
+                                 // m_axi_awvalid <= 2'b01;
                                   
                                   wr_state <= W_ADDR;
                                 end
@@ -166,10 +167,10 @@ module axi_master #(
                                   m_axi_wstrb <= 4'b1111;
                                   wr_beat_count <= 8'b0;
                                   
-                                  if(m_axi_awlen == 8'd0)
+                                  /*if(m_axi_awlen == 8'd0)
                                     m_axi_wlast <= 1'b1;
                                   else
-                                    m_axi_wlast <= 1'b0;
+                                    m_axi_wlast <= 1'b0; */
                                   
                                   wr_state <= W_DATA;
                                 end
@@ -177,24 +178,23 @@ module axi_master #(
                               
                               //write data
                               W_DATA:begin
-                                if(wr_data_valid && wr_data_ready)begin
+                                /*if(wr_data_valid && wr_data_ready)begin
                                   if(m_axi_wlast)begin
                                     m_axi_awvalid <= 1'b0;
                                     m_axi_wlast <= 1'b0;
-                                    //m_axi_bready <= 1'b1;
-                                
-                                  
-                                  //if(wr_beat_count == wr_len_reg)begin
+                                    //m_axi_bready <= 1'b1; */
+                                if(m_axi_wvalid && m_axi_wready)begin                       
+                                  if(wr_beat_count == wr_len_reg)begin
                                     wr_state <= W_RESP;
                                   end
                                   else begin
                                     wr_beat_count <= wr_beat_count + 1'b1;
                                     
                                     // When the next beat is going to be the last beat, assert WLAST:
-                                    if (wr_beat_count + 1'b1 == m_axi_awlen) begin
+                                  /*  if (wr_beat_count + 1'b1 == m_axi_awlen) begin
                                     m_axi_wlast <= 1'b1;  // Inform Slave: Next beat is the LAST!
                                     
-                                  end
+                                  end */
                                 end
                               end
                               end
@@ -226,6 +226,7 @@ module axi_master #(
                         always@(posedge clk or negedge aresetn)begin
                           if(!aresetn)begin
                             rd_state <= R_IDLE;
+                            rd_len_reg <= 8'd0;
                             rd_beat_count <= 8'd0;
                             rd_done <= 1'b0;
                             rd_error <= 1'b0;
@@ -240,20 +241,22 @@ module axi_master #(
                             
                           end
                           else begin
-                            rd_done <= 0;
-                            rd_error <= 0;
+                            rd_done <= 1'b0;
+                            rd_error <= 1'b0;
                             
                             case (rd_state)
                               
                               //idle
                               R_IDLE: begin
+                                rd_beat_count <= 8'd0;
+                                
                                 if(init_read)begin
-                                  m_axi_arid <= 4'b0001;
+                                  m_axi_arid <= 4'b0001;  //axi_id
                                   m_axi_araddr <= rd_addr;
                                   m_axi_arlen <= rd_len;
                                   rd_len_reg <= rd_len;
-                                  m_axi_arsize <= 3'b010;
-                                  m_axi_arburst <= 2'b01;
+                                  //m_axi_arsize <= 3'b010;
+                                  //m_axi_arburst <= 2'b01;
                                   m_axi_arvalid <= 1'b1;
                                   
                                   rd_state <= R_ADDR;
@@ -282,14 +285,15 @@ module axi_master #(
                                   // Check whether RLAST matches
                                   // the expected final beat
 
-                                  if(m_axi_rlast != (rd_beat_count == rd_len_reg))begin
+                               /* if(m_axi_rlast != (rd_beat_count == rd_len_reg))begin
                                     rd_error <= 1'b1;
                                   end
                                      
                                     // Complete on expected final beat
-                                    // or early RLAST
+                                    // or early RLAST 
                                   if ((rd_beat_count == rd_len_reg) ||
-                                       m_axi_rlast) begin
+                                       m_axi_rlast) begin */
+                                  if(rd_beat_count == rd_len_reg)begin
 
                                       rd_done <= 1'b1;
                                       rd_state <= R_IDLE;
